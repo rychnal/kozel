@@ -1,0 +1,32 @@
+@if (faceDown()) {
+  <div class="card card--face-down"></div>
+} @else {
+  <div
+    class="card card--{{ card().suit }}"
+    [class.card--playable]="playable()"
+    [class.card--kozel]="card().isKozel"
+    (click)="onPlay()"
+    [attr.aria-label]="ariaLabel"
+    role="button"
+  >
+    <!-- Levý horní roh -->
+    <div class="card__corner card__corner--top">
+      <span class="card__value">{{ valueLabel }}</span>
+      <app-suit-svg [suit]="card().suit" [size]="14" />
+    </div>
+
+    <!-- Střed – velký SVG symbol barvy -->
+    <div class="card__center">
+      <app-suit-svg [suit]="card().suit" [size]="44" />
+      @if (card().isKozel) {
+        <span class="card__kozel-label">KOZEL</span>
+      }
+    </div>
+
+    <!-- Pravý dolní roh (otočený = dvouhlavý efekt) -->
+    <div class="card__corner card__corner--bottom">
+      <span class="card__value">{{ valueLabel }}</span>
+      <app-suit-svg [suit]="card().suit" [size]="14" />
+    </div>
+  </div>
+}

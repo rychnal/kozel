@@ -1,0 +1,44 @@
+<div class="lobby">
+  <h1 class="lobby__title">Kozel</h1>
+  <p class="lobby__subtitle">Karetní hra pro {{ MIN_PLAYERS }}–{{ MAX_PLAYERS }} hráčů</p>
+
+  <form [formGroup]="form" (ngSubmit)="startGame()" class="lobby__form">
+    <div class="lobby__section">
+      <label class="lobby__label">Jména hráčů</label>
+
+      <div formArrayName="players" class="lobby__players">
+        @for (player of players.controls; track $index) {
+          <div class="lobby__player-row">
+            <span class="lobby__player-num">{{ $index + 1 }}.</span>
+            <input
+              class="lobby__input"
+              [formControlName]="$index"
+              [placeholder]="'Hráč ' + ($index + 1)"
+            />
+            <button
+              type="button"
+              class="lobby__btn lobby__btn--remove"
+              (click)="removePlayer($index)"
+              [disabled]="players.length <= MIN_PLAYERS"
+            >
+              &times;
+            </button>
+          </div>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="lobby__btn lobby__btn--add"
+        (click)="addPlayer()"
+        [disabled]="players.length >= MAX_PLAYERS"
+      >
+        + Přidat hráče
+      </button>
+    </div>
+
+    <button type="submit" class="lobby__btn lobby__btn--start" [disabled]="form.invalid">
+      Začít hru ▶
+    </button>
+  </form>
+</div>

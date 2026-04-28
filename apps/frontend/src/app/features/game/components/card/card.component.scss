@@ -1,0 +1,88 @@
+.card {
+  width: 72px;
+  height: 108px;
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  background: #fdfaf4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.35);
+  cursor: default;
+  font-family: 'Georgia', serif;
+
+  &--playable {
+    cursor: pointer;
+    border-color: #c8a84b;
+    box-shadow: 0 0 0 2px #c8a84b, 1px 2px 6px rgba(0, 0, 0, 0.35);
+
+    &:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 0 0 2px #c8a84b, 0 12px 22px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  &--face-down {
+    background: repeating-linear-gradient(
+      45deg,
+      #1a3a1a 0px, #1a3a1a 4px,
+      #2d5a2d 4px, #2d5a2d 8px
+    );
+    border-color: #1a3a1a;
+  }
+
+  &--kozel {
+    border-color: gold;
+    background: #fffcf0;
+    box-shadow: 0 0 0 2px gold, 1px 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  &__corner {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+
+    &--top {
+      top: 3px;
+      left: 4px;
+    }
+
+    &--bottom {
+      bottom: 3px;
+      right: 4px;
+      transform: rotate(180deg);
+    }
+  }
+
+  &__value {
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
+
+    .card--acorns & { color: #6b4226; }
+    .card--leaves  & { color: #1a5a1a; }
+    .card--hearts  & { color: #c0392b; }
+    .card--bells   & { color: #8B6914; }
+  }
+
+  &__center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  &__kozel-label {
+    font-size: 0.42rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: #8b6914;
+    text-transform: uppercase;
+  }
+}
