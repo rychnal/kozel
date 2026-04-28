@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, computed, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -23,6 +23,7 @@ export class GameBoardComponent implements OnInit, OnDestroy {
   private readonly socket = inject(GameSocketService);
   private readonly api = inject(GameApiService);
   readonly store = inject(GameStore);
+  readonly opponents = computed(() => this.store.state()?.players.filter(p => !p.isHuman) ?? []);
 
   private subscriptions = new Subscription();
 
@@ -52,7 +53,7 @@ export class GameBoardComponent implements OnInit, OnDestroy {
     if (!this.store.isHumanTurn()) return false;
     if (this.store.phase() !== 'playing') return false;
     const hand = this.store.humanPlayer()?.hand ?? [];
-    return isValidPlay(card, hand, this.store.currentTrick());
+    return isValidPlay(card, hand, { trick: this.store.currentTrick(), isFirstTrick: this.store.isFirstTrick() });
   }
 
   playCard(cardIndex: number): void {

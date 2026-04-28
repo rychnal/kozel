@@ -1,8 +1,20 @@
-import type { Card, Trick, TrickPlay } from './types';
+import type { Card, PlayContext, Trick, TrickPlay } from './types';
+import { PENALTY_SUIT, ALL_VALUES } from './constants';
 import { hasCardOfSuit } from './deck';
 
-export function isValidPlay(card: Card, hand: Card[], trick: Trick | null): boolean {
-  if (trick === null) return true;
+const CARDS_PER_SUIT = ALL_VALUES.length;
+
+export function isValidPlay(card: Card, hand: Card[], context: PlayContext): boolean {
+  const { trick, isFirstTrick } = context;
+
+  if (trick === null) {
+    // V prvním štychu nesmí vynášející hrát červenou,
+    // ledaže drží všech 8 červených karet
+    if (isFirstTrick && card.suit === PENALTY_SUIT) {
+      return hand.filter((c) => c.suit === PENALTY_SUIT).length === CARDS_PER_SUIT;
+    }
+    return true;
+  }
 
   const leadSuit = trick.leadCard.suit;
   if (card.suit === leadSuit) return true;

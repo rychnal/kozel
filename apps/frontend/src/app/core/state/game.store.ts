@@ -30,6 +30,8 @@ export class GameStore {
 
   readonly currentTrick = computed(() => this._state()?.currentTrick ?? null);
 
+  readonly isFirstTrick = computed(() => (this._state()?.completedTricks.length ?? 1) === 0);
+
   setState(state: GameState): void {
     this._state.set(state);
     this._error.set(null);

@@ -22,9 +22,12 @@ import {
   WRONG_PLAY_PENALTY_DOUBLE,
 } from '@kozel/shared';
 import { aiService } from './ai.service';
+import { GameRepository, gameRepository } from '../db/game.repository';
 
 export class GameService {
   private games = new Map<string, GameState>();
+
+  constructor(private readonly repository: GameRepository = gameRepository) {}
 
   createGame(playerNames: string[]): GameState {
     const players: Player[] = playerNames.map((name, index) => ({
@@ -55,6 +58,7 @@ export class GameService {
 
     this.dealCards(state);
     this.games.set(state.id, state);
+    this.repository.persistGameStart(state.id);
     return state;
   }
 
@@ -105,7 +109,7 @@ export class GameService {
 
     if (!card) throw new Error('Invalid card index');
 
-    if (!isValidPlay(card, player.hand, state.currentTrick)) {
+    if (!isValidPlay(card, player.hand, { trick: state.currentTrick, isFirstTrick: state.completedTricks.length === 0 })) {
       this.applyWrongPlayPenalty(state, player);
       return state;
     }
@@ -121,7 +125,7 @@ export class GameService {
 
     if (player.isHuman) throw new Error('Current player is human');
 
-    const cardIndex = aiService.selectCardIndex(player, state.currentTrick);
+    const cardIndex = aiService.selectCardIndex(player, { trick: state.currentTrick, isFirstTrick: state.completedTricks.length === 0 });
     this.executePlay(state, player, cardIndex);
     return state;
   }
@@ -203,6 +207,7 @@ export class GameService {
       for (const player of state.players) {
         player.totalScore += scores[player.id];
       }
+      this.repository.persistGameEnd(state);
     } else {
       this.prepareNextRound(state);
     }

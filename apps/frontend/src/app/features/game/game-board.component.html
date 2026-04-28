@@ -10,97 +10,108 @@
       <span class="board__round">Kolo {{ state.roundNumber }}</span>
       @if (state.isDouble) { <span class="board__badge board__badge--double">DOUBLE</span> }
       @if (state.isPlayingForSelf) { <span class="board__badge board__badge--self">HRA NA SEBE</span> }
-    </div>
-
-    <!-- Skóre hráčů -->
-    <div class="board__players">
-      @for (player of state.players; track player.id) {
-        <div class="board__player"
-             [class.board__player--active]="state.currentPlayerId === player.id"
-             [class.board__player--human]="player.isHuman">
-          <span class="board__player-name">{{ player.name }}</span>
-          <span class="board__player-tag">{{ player.isHuman ? 'Ty' : 'AI' }}</span>
-          <span class="board__player-penalty">{{ player.penaltyPoints }} tr.b.</span>
-          @if (player.isDealer) { <span class="board__dealer">Rozdává</span> }
-        </div>
+      @if (!store.isHumanTurn() && state.phase === 'playing') {
+        <span class="board__ai-thinking">{{ store.currentPlayer()?.name }} přemýšlí…</span>
       }
     </div>
 
-    <!-- AI tahy – indikátor -->
-    @if (!store.isHumanTurn() && state.phase === 'playing') {
-      <div class="board__ai-thinking">
-        {{ store.currentPlayer()?.name }} přemýšlí…
-      </div>
-    }
+    <!-- Herní aréna: vlevo | nahoře | vpravo | střed -->
+    <div class="board__arena">
 
-    <!-- Stůl – aktuální štych -->
-    <div class="board__table">
-      @if (state.currentTrick) {
-        <div class="board__trick">
-          @for (play of state.currentTrick.plays; track play.playerId) {
-            <div class="board__trick-play">
-              <span class="board__trick-player">{{ state.players | playerName:play.playerId }}</span>
-              <app-card [card]="play.card" />
-            </div>
-          }
-        </div>
-      } @else {
-        <p class="board__table-hint">
-          @if (state.phase === 'declaring') { Přichystej se — fáze hlášení }
-          @else { {{ store.currentPlayer()?.name }} vynáší… }
-        </p>
-      }
-    </div>
-
-    <!-- Akce ve fázi hlášení (jen pro člověka) -->
-    @if (state.phase === 'declaring') {
-      <div class="board__actions">
-        @if (store.humanPlayer()?.hand | hasKozel) {
-          <button class="board__btn board__btn--double" (click)="declareDouble()">
-            Vyložit DOUBLE
-          </button>
-        }
-        <button class="board__btn board__btn--self" (click)="declarePlayForSelf()">
-          Hrát na sebe
-        </button>
-        <button class="board__btn board__btn--start" (click)="startRound()">
-          Začít kolo ▶
-        </button>
-      </div>
-    }
-
-    <!-- Ruka AI hráčů – otočené karty -->
-    <div class="board__ai-hands">
-      @for (player of state.players; track player.id) {
-        @if (!player.isHuman) {
-          <div class="board__ai-hand">
-            <span class="board__ai-name">{{ player.name }} ({{ player.hand.length }} karet)</span>
-            <div class="board__ai-cards">
-              @for (card of player.hand; track $index) {
-                <app-card [card]="card" [faceDown]="true" />
-              }
-            </div>
+      <!-- Levý soupeř (opponents[0]) -->
+      <div class="board__seat board__seat--left">
+        @if (opponents()[0]; as player) {
+          <div class="board__seat-info" [class.board__seat-info--active]="state.currentPlayerId === player.id">
+            <span class="board__seat-name">{{ player.name }}</span>
+            <span class="board__seat-penalty">{{ player.penaltyPoints }} tr.b.</span>
+            @if (player.isDealer) { <span class="board__dealer">Rozdává</span> }
+          </div>
+          <div class="board__seat-cards board__seat-cards--column">
+            @for (card of player.hand; track $index) {
+              <div class="board__card-wrap"><app-card [card]="card" [faceDown]="true" /></div>
+            }
           </div>
         }
-      }
-    </div>
+      </div>
 
-    <!-- Ruka lidského hráče -->
+      <!-- Horní soupeř (opponents[1]) -->
+      <div class="board__seat board__seat--top">
+        @if (opponents()[1]; as player) {
+          <div class="board__seat-info" [class.board__seat-info--active]="state.currentPlayerId === player.id">
+            <span class="board__seat-name">{{ player.name }}</span>
+            <span class="board__seat-penalty">{{ player.penaltyPoints }} tr.b.</span>
+            @if (player.isDealer) { <span class="board__dealer">Rozdává</span> }
+          </div>
+          <div class="board__seat-cards board__seat-cards--row">
+            @for (card of player.hand; track $index) {
+              <div class="board__card-wrap"><app-card [card]="card" [faceDown]="true" /></div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Pravý soupeř (opponents[2]) -->
+      <div class="board__seat board__seat--right">
+        @if (opponents()[2]; as player) {
+          <div class="board__seat-info" [class.board__seat-info--active]="state.currentPlayerId === player.id">
+            <span class="board__seat-name">{{ player.name }}</span>
+            <span class="board__seat-penalty">{{ player.penaltyPoints }} tr.b.</span>
+            @if (player.isDealer) { <span class="board__dealer">Rozdává</span> }
+          </div>
+          <div class="board__seat-cards board__seat-cards--column">
+            @for (card of player.hand; track $index) {
+              <div class="board__card-wrap"><app-card [card]="card" [faceDown]="true" /></div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Stůl – kam se vynáší karty -->
+      <div class="board__table">
+        @if (state.currentTrick) {
+          <div class="board__trick">
+            @for (play of state.currentTrick.plays; track play.playerId) {
+              <div class="board__trick-play">
+                <span class="board__trick-player">{{ state.players | playerName:play.playerId }}</span>
+                <app-card [card]="play.card" />
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="board__table-hint">
+            @if (state.phase === 'declaring') { Fáze hlášení }
+            @else { {{ store.currentPlayer()?.name }} vynáší… }
+          </p>
+        }
+
+        <!-- Akce ve fázi hlášení (přes stůl) -->
+        @if (state.phase === 'declaring') {
+          <div class="board__actions">
+            @if (store.humanPlayer()?.hand | hasKozel) {
+              <button class="board__btn board__btn--double" (click)="declareDouble()">Vyložit DOUBLE</button>
+            }
+            <button class="board__btn board__btn--self" (click)="declarePlayForSelf()">Hrát na sebe</button>
+            <button class="board__btn board__btn--start" (click)="startRound()">Začít kolo ▶</button>
+          </div>
+        }
+      </div>
+
+    </div><!-- /arena -->
+
+    <!-- Ruka lidského hráče – vycentrovaná -->
     @if (store.humanPlayer(); as me) {
       <div class="board__human-hand" [class.board__human-hand--active]="store.isHumanTurn()">
         <div class="board__hand-label">
           {{ me.name }}
+          <span class="board__hand-penalty">{{ me.penaltyPoints }} tr.b.</span>
+          @if (me.isDealer) { <span class="board__dealer">Rozdává</span> }
           @if (store.isHumanTurn() && state.phase === 'playing') {
             <span class="board__your-turn">← Tvůj tah!</span>
           }
         </div>
         <div class="board__hand">
           @for (card of me.hand; track $index) {
-            <app-card
-              [card]="card"
-              [playable]="canPlay(card)"
-              (played)="playCard($index)"
-            />
+            <app-card [card]="card" [playable]="canPlay(card)" (played)="playCard($index)" />
           }
         </div>
       </div>

@@ -54,6 +54,11 @@ export interface GameState {
   roundNumber: number;
 }
 
+export interface PlayContext {
+  trick: Trick | null;
+  isFirstTrick: boolean;
+}
+
 export interface RoundResult {
   playerId: string;
   penaltyPoints: number;

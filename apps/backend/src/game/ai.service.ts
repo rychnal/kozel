@@ -1,12 +1,15 @@
-import { Card, Player, Trick } from '@kozel/shared';
-import { PENALTY_SUIT } from '@kozel/shared';
+import { Card, PlayContext, Player, Trick } from '@kozel/shared';
+import { ALL_VALUES, PENALTY_SUIT } from '@kozel/shared';
+
+const CARDS_PER_SUIT = ALL_VALUES.length;
 
 export class AiService {
-  selectCardIndex(player: Player, trick: Trick | null): number {
+  selectCardIndex(player: Player, context: PlayContext): number {
     const hand = player.hand;
+    const { trick, isFirstTrick } = context;
 
     if (trick === null) {
-      return this.selectLead(hand);
+      return this.selectLead(hand, isFirstTrick);
     }
 
     const leadSuit = trick.leadCard.suit;
@@ -21,16 +24,25 @@ export class AiService {
     return this.selectDiscard(hand);
   }
 
-  private selectLead(hand: Card[]): number {
-    // Vynášíme nejnižší bezpečnou kartu (vyhýbáme se srdcím a Kozlovi)
+  private selectLead(hand: Card[], isFirstTrick: boolean): number {
+    const heartsCount = hand.filter((c) => c.suit === PENALTY_SUIT).length;
+    const canLeadHearts = !isFirstTrick || heartsCount === CARDS_PER_SUIT;
+
     const safe = hand
       .map((card, index) => ({ card, index }))
-      .filter(({ card }) => !card.isKozel && card.suit !== PENALTY_SUIT)
+      .filter(({ card }) => !card.isKozel && (canLeadHearts || card.suit !== PENALTY_SUIT))
       .sort((a, b) => a.card.value - b.card.value);
 
     if (safe.length > 0) return safe[0].index;
 
-    // Všechny karty jsou trestné – hrajeme nejnižší
+    // Všechny karty jsou trestné nebo jen červené v prvním štychu – hrajeme nejnižší netrestnou
+    const nonHearts = hand
+      .map((card, index) => ({ card, index }))
+      .filter(({ card }) => card.suit !== PENALTY_SUIT)
+      .sort((a, b) => a.card.value - b.card.value);
+
+    if (nonHearts.length > 0) return nonHearts[0].index;
+
     return hand
       .map((card, index) => ({ card, index }))
       .sort((a, b) => a.card.value - b.card.value)[0].index;
@@ -45,16 +57,13 @@ export class AiService {
     const winners = suitPlays.filter(({ card }) => card.value > currentBest);
 
     if (winners.length > 0) {
-      // Bereme štych nejnižší vítěznou kartou
       return winners.sort((a, b) => a.card.value - b.card.value)[0].index;
     }
 
-    // Nemůžeme vyhrát – hodíme nejnižší kartu barvy
     return suitPlays.sort((a, b) => a.card.value - b.card.value)[0].index;
   }
 
   private selectDiscard(hand: Card[]): number {
-    // Zbavujeme se nejdřív Kozla (13 bodů), pak srdcí od nejvyšší
     const kozel = hand.findIndex((c) => c.isKozel);
     if (kozel !== -1) return kozel;
 
@@ -65,7 +74,6 @@ export class AiService {
 
     if (hearts.length > 0) return hearts[0].index;
 
-    // Žádné trestné karty – hodíme nejvyšší zbývající
     return hand
       .map((card, index) => ({ card, index }))
       .sort((a, b) => b.card.value - a.card.value)[0].index;
